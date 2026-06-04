@@ -11,4 +11,4 @@ const WorkoutSchema = new mongoose.Schema({
     collection: "workouts"
 });
 
-mongoose.model("WorkoutInfo", WorkoutSchema);
+module.exports = mongoose.model("WorkoutInfo", WorkoutSchema);

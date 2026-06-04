@@ -7,7 +7,10 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View
+  View,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform
 } from "react-native";
 
 export default function Step1() {
@@ -17,78 +20,94 @@ export default function Step1() {
   const [weight, setWeight] = useState<string>("");
 
   return (
-    <View style={styles.container}>
-      <TouchableOpacity onPress={() => router.back()} style={{ flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
-        <Feather name="arrow-left" size={24} color="#0fe53a" />
-        <Text style={{ color: "#0fe53a", fontWeight: "bold", marginLeft: 8, fontSize: 16 }}>Back</Text>
-      </TouchableOpacity>
-      <Text style={styles.title}>Basic Information</Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Enter your age"
-        value={age}
-        onChangeText={(text) => setAge(text.replace(/[^0-9]/g, ""))}
-        keyboardType="number-pad"
-        maxLength={3}
-      />
-
-      <Select
-        options={[
-          { label: "Male", value: "male" },
-          { label: "Female", value: "female" },
-          { label: "Other", value: "other" },
-        ]}
-        value={gender}
-        onSelect={setGender}
-        placeholder="Select your gender"
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Height (in cm)"
-        value={height}
-        onChangeText={(text) => setHeight(text.replace(/[^0-9]/g, ""))}
-        keyboardType="number-pad"
-        maxLength={3}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Weight (in kg)"
-        value={weight}
-        onChangeText={(text) => setWeight(text.replace(/[^0-9]/g, ""))}
-        keyboardType="number-pad"
-        maxLength={3}
-      />
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() =>
-          router.push({
-            pathname: "/Onboarding/Step3",
-            params: { age, gender, height, weight },
-          })
-        }
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: "white" }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.buttonText}>Next</Text>
-      </TouchableOpacity>
-    </View>
+        <View style={styles.container}>
+          <TouchableOpacity onPress={() => router.push("/Auth/signup")} style={{ flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
+            <Feather name="arrow-left" size={24} color="#0F766E" />
+            <Text style={{ color: "#0F766E", fontWeight: "bold", marginLeft: 8, fontSize: 16 }}>Back</Text>
+          </TouchableOpacity>
+          <Text style={styles.title}>Basic Information</Text>
+
+          <TextInput
+            style={styles.input}
+            placeholder="Enter your age"
+            placeholderTextColor="#4B5563"
+            value={age}
+            onChangeText={(text) => setAge(text.replace(/[^0-9]/g, ""))}
+            keyboardType="number-pad"
+            maxLength={3}
+          />
+
+          <Select
+            options={[
+              { label: "Male", value: "male" },
+              { label: "Female", value: "female" },
+              { label: "Other", value: "other" },
+            ]}
+            value={gender}
+            onSelect={setGender}
+            placeholder="Select your gender"
+          />
+
+          <TextInput
+            style={styles.input}
+            placeholder="Height (in cm)"
+            placeholderTextColor="#4B5563"
+            value={height}
+            onChangeText={(text) => setHeight(text.replace(/[^0-9]/g, ""))}
+            keyboardType="number-pad"
+            maxLength={3}
+          />
+
+          <TextInput
+            style={styles.input}
+            placeholder="Weight (in kg)"
+            placeholderTextColor="#4B5563"
+            value={weight}
+            onChangeText={(text) => setWeight(text.replace(/[^0-9]/g, ""))}
+            keyboardType="number-pad"
+            maxLength={3}
+          />
+
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() =>
+              router.push({
+                pathname: "/Onboarding/Step3",
+                params: { age, gender, height, weight },
+              })
+            }
+          >
+            <Text style={styles.buttonText}>Next</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, justifyContent: "center" },
-  title: { fontSize: 26, fontWeight: "bold", marginBottom: 20 },
+  container: { padding: 20, justifyContent: "center" },
+  scrollContainer: { flexGrow: 1, justifyContent: "center", backgroundColor: "white" },
+  title: { fontSize: 26, fontWeight: "bold", marginBottom: 20, color: "#111827" },
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
     borderRadius: 10,
     padding: 12,
     marginBottom: 15,
+    color: "#111827",
   },
   button: {
-    backgroundColor: "#0fe53a",
+    backgroundColor: "#0F766E",
     padding: 15,
     borderRadius: 10,
   },

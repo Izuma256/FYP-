@@ -20,6 +20,13 @@ import {
 } from "react-native";
 
 import { API_URL } from "@/constants/config";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { GoogleSignin, statusCodes } from "@react-native-google-signin/google-signin";
+
+GoogleSignin.configure({
+  webClientId: "1013184129677-u89k76n85u1er38sea2vekkka0pita9m.apps.googleusercontent.com",
+  iosClientId: "1013184129677-ae9hhlrrstls0a0et3ebj5nbe1r3n9j9.apps.googleusercontent.com",
+});
 
 export default function Signup() {
   const [name, setName] = useState("");
@@ -43,10 +50,12 @@ export default function Signup() {
     }
 
     try {
-      const userData = { name, email, mobile, password };
+      const userData = { name, email: email.trim().toLowerCase(), mobile, password };
       const res = await axios.post(`${API_URL}/signup`, userData);
 
       if (res.data.status === "ok") {
+        await AsyncStorage.setItem("token", res.data.data);
+        await AsyncStorage.setItem("isLoggedIn", "true");
         Alert.alert("Thank You");
         router.replace("/Onboarding/Step1");
       } else {
@@ -58,7 +67,37 @@ export default function Signup() {
   };
 
   const handleGoogleSignup = async () => {
-    Alert.alert("Google Signup", "This feature is coming soon!");
+    try {
+      await GoogleSignin.hasPlayServices();
+      const userInfo = await GoogleSignin.signIn();
+
+      // @ts-ignore
+      const idToken = userInfo?.data?.idToken || userInfo?.idToken;
+
+      if (idToken) {
+        console.log("Got idToken, sending to backend...");
+        const res = await axios.post(`${API_URL}/google-login`, { idToken });
+
+        if (res.data.status === "ok") {
+          await AsyncStorage.setItem("token", res.data.data);
+          await AsyncStorage.setItem("isLoggedIn", "true");
+          router.replace("/Onboarding/Step1");
+        } else {
+          Alert.alert("Google Login Failed", res.data.data);
+        }
+      }
+    } catch (error: any) {
+      console.error("Google Auth Error:", error);
+      if (error.code === statusCodes.SIGN_IN_CANCELLED) {
+        
+      } else if (error.code === statusCodes.IN_PROGRESS) {
+        
+      } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        Alert.alert("Error", "Play services are not available");
+      } else {
+        Alert.alert("Google Login Error", error.message || "An unexpected error occurred");
+      }
+    }
   };
 
   return (
@@ -72,16 +111,17 @@ export default function Signup() {
       >
         <View style={styles.container}>
           <TouchableOpacity onPress={() => router.back()} style={{ flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
-            <Feather name="arrow-left" size={24} color="#420475" />
-            <Text style={{ color: "#420475", fontWeight: "bold", marginLeft: 8, fontSize: 16 }}>Back</Text>
+            <Feather name="arrow-left" size={24} color="#0F766E" />
+            <Text style={{ color: "#0F766E", fontWeight: "bold", marginLeft: 8, fontSize: 16 }}>Back</Text>
           </TouchableOpacity>
           <Text style={styles.title}>Register</Text>
 
           {/* NAME */}
           <View style={styles.inputRow}>
-            <FontAwesome name="user-o" size={20} color="#420475" />
+            <FontAwesome name="user-o" size={20} color="#0F766E" />
             <TextInput
               placeholder="Name"
+              placeholderTextColor="#4B5563"
               style={styles.input}
               onChangeText={(value) => {
                 setName(value);
@@ -98,9 +138,10 @@ export default function Signup() {
 
           {/* EMAIL */}
           <View style={styles.inputRow}>
-            <Fontisto name="email" size={20} color="#420475" />
+            <Fontisto name="email" size={20} color="#0F766E" />
             <TextInput
               placeholder="Email"
+              placeholderTextColor="#4B5563"
               style={styles.input}
               keyboardType="email-address"
               autoCapitalize="none"
@@ -121,9 +162,10 @@ export default function Signup() {
 
           {/* MOBILE */}
           <View style={styles.inputRow}>
-            <FontAwesome name="mobile" size={30} color="#420475" />
+            <FontAwesome name="mobile" size={30} color="#0F766E" />
             <TextInput
               placeholder="Mobile"
+              placeholderTextColor="#4B5563"
               style={styles.input}
               keyboardType="numeric"
               maxLength={10}
@@ -142,9 +184,10 @@ export default function Signup() {
 
           {/* PASSWORD */}
           <View style={styles.inputRow}>
-            <FontAwesome name="lock" size={20} color="#420475" />
+            <FontAwesome name="lock" size={20} color="#0F766E" />
             <TextInput
               placeholder="Password"
+              placeholderTextColor="#4B5563"
               style={styles.input}
               secureTextEntry={!showPassword}
               onChangeText={(value) => {
@@ -158,7 +201,7 @@ export default function Signup() {
               <Feather
                 name={showPassword ? "eye" : "eye-off"}
                 size={22}
-                color="#420475"
+                color="#0F766E"
               />
             </TouchableOpacity>
           </View>
@@ -198,7 +241,7 @@ export default function Signup() {
 const styles = StyleSheet.create({
   scrollContainer: {
     flexGrow: 1,
-    justifyContent: "center", // ✅ CENTER VERTICALLY
+    justifyContent: "center", 
   },
   container: {
     padding: 20,
@@ -207,7 +250,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: "bold",
     textAlign: "center",
-    color: "#420475",
+    color: "#0F766E",
     marginBottom: 20,
   },
   inputRow: {
@@ -222,10 +265,11 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     marginLeft: 10,
+    color: "#111827",
   },
   submitButton: {
     marginTop: 30,
-    backgroundColor: "#420475",
+    backgroundColor: "#0F766E",
     padding: 15,
     alignItems: "center",
     borderRadius: 10,

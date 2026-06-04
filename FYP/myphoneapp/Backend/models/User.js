@@ -1,6 +1,4 @@
-const mongoose = require("mongoose");
-
-const UserDetailSchema = new mongoose.Schema({
+const UserDetailSchema = new require("mongoose").Schema({
     name: String,
     Age: Number,
     Weight: Number,
@@ -11,7 +9,10 @@ const UserDetailSchema = new mongoose.Schema({
     height: String,
     goal: String,
     activityLevel: String,
+    resetPasswordToken: String,
+    resetPasswordExpires: Date,
 }, {
     collection: "UserInfo"
 });
-mongoose.model("UserInfo", UserDetailSchema);
+
+module.exports = require("mongoose").model("UserInfo", UserDetailSchema);

@@ -9,7 +9,8 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
+  ScrollView
 } from "react-native";
 
 type Step3Params = {
@@ -77,54 +78,60 @@ export default function Step3() {
   };
 
   return (
-    <View style={styles.container}>
-      <TouchableOpacity onPress={() => router.back()} style={{ flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
-        <Feather name="arrow-left" size={24} color="#0fe53a" />
-        <Text style={{ color: "#0fe53a", fontWeight: "bold", marginLeft: 8, fontSize: 16 }}>Back</Text>
-      </TouchableOpacity>
-      <Text style={styles.title}>Fitness Preferences</Text>
+    <ScrollView
+      contentContainerStyle={styles.scrollContainer}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.container}>
+        <TouchableOpacity onPress={() => router.back()} style={{ flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
+          <Feather name="arrow-left" size={24} color="#0F766E" />
+          <Text style={{ color: "#0F766E", fontWeight: "bold", marginLeft: 8, fontSize: 16 }}>Back</Text>
+        </TouchableOpacity>
+        <Text style={styles.title}>Fitness Preferences</Text>
 
-      <Select
-        options={[
-          { label: "Lose Weight", value: "lose weight" },
-          { label: "Gain Muscle", value: "gain muscle" },
-          { label: "Stay Fit", value: "stay fit" },
-        ]}
-        value={goal}
-        onSelect={setGoal}
-        placeholder="Select your goal"
-      />
+        <Select
+          options={[
+            { label: "Lose Weight", value: "lose weight" },
+            { label: "Gain Muscle", value: "gain muscle" },
+            { label: "Stay Fit", value: "stay fit" },
+          ]}
+          value={goal}
+          onSelect={setGoal}
+          placeholder="Select your goal"
+        />
 
-      <Select
-        options={[
-          { label: "Beginner", value: "beginner" },
-          { label: "Intermediate", value: "intermediate" },
-          { label: "Advanced", value: "advanced" },
-        ]}
-        value={activityLevel}
-        onSelect={setActivityLevel}
-        placeholder="Select your activity level"
-      />
+        <Select
+          options={[
+            { label: "Beginner", value: "beginner" },
+            { label: "Intermediate", value: "intermediate" },
+            { label: "Advanced", value: "advanced" },
+          ]}
+          value={activityLevel}
+          onSelect={setActivityLevel}
+          placeholder="Select your activity level"
+        />
 
-      {activityLevel !== "" && (
-        <Text style={styles.calories}>
-          Daily Calories Needed: {calculateCalories()} kcal
-        </Text>
-      )}
+        {activityLevel !== "" && (
+          <Text style={styles.calories}>
+            Daily Calories Needed: {calculateCalories()} kcal
+          </Text>
+        )}
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={submitOnboarding}
-      >
-        <Text style={styles.buttonText}>Finish Setup</Text>
-      </TouchableOpacity>
-    </View>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={submitOnboarding}
+        >
+          <Text style={styles.buttonText}>Finish Setup</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, justifyContent: "center" },
-  title: { fontSize: 26, fontWeight: "bold", marginBottom: 20 },
+  container: { padding: 20, justifyContent: "center" },
+  scrollContainer: { flexGrow: 1, justifyContent: "center", backgroundColor: "white" },
+  title: { fontSize: 26, fontWeight: "bold", marginBottom: 20, color: "#111827" },
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
@@ -133,7 +140,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   button: {
-    backgroundColor: "#0fe53a",
+    backgroundColor: "#0F766E",
     padding: 15,
     borderRadius: 10,
     marginTop: 10,
@@ -144,7 +151,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     fontSize: 18,
     fontWeight: "bold",
-    color: "#0fe53a",
+    color: "#0F766E",
     textAlign: "center",
   },
 });

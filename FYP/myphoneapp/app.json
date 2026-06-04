@@ -46,6 +46,13 @@
             "backgroundColor": "#000000"
           }
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera to scan food items for nutritional analysis.",
+          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone if needed for video recording."
+        }
       ]
     ],
     "experiments": {

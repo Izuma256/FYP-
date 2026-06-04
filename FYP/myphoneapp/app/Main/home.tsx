@@ -1,6 +1,10 @@
-import { useRouter } from "expo-router";
-import { Dumbbell, Heart, Leaf } from "lucide-react-native";
-import React from "react";
+import { API_URL } from "@/constants/config";
+import { Feather } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import axios from "axios";
+import { useRouter, Link } from "expo-router";
+import { Dumbbell, Heart, Leaf, MessageCircle } from "lucide-react-native";
+import React, { useEffect, useState } from "react";
 import {
   Dimensions,
   Image,
@@ -15,17 +19,67 @@ const { width } = Dimensions.get("window");
 
 export default function HomePage() {
   const router = useRouter();
+  const [userName, setUserName] = useState("User");
 
-  // 🔁 Reusable navigation function (Expo Router)
+  useEffect(() => {
+    const fetchName = async () => {
+      try {
+        const token = await AsyncStorage.getItem("token");
+        if (token) {
+          const res = await axios.get(`${API_URL}/userdata`, {
+            headers: { Authorization: token }
+          });
+
+          if (res.data.status === "ok" && res.data.data?.name) {
+            setUserName(res.data.data.name);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch userdata:", error);
+      }
+    };
+    fetchName();
+  }, []);
+
+  
   const goToWorkout = () => {
     router.push("/Main/Workout");
   };
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+    <View style={{ flex: 1 }}>
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Hero Section */}
       <View style={styles.hero}>
-        <Text style={styles.heroTitle}>Welcome to HealthyMind</Text>
+        {/* Top Header Row for Profile */}
+        <View style={{ width: '100%', alignItems: 'flex-end', paddingHorizontal: 10, marginTop: 10 }}>
+          <TouchableOpacity 
+             style={{ 
+              flexDirection: 'row', 
+              alignItems: "center", 
+              backgroundColor: "rgba(255, 255, 255, 0.25)", 
+              paddingVertical: 8, 
+              paddingHorizontal: 16, 
+              borderRadius: 30, 
+              borderWidth: 1,
+              borderColor: "rgba(255, 255, 255, 0.5)",
+              shadowColor: "#000",
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.1,
+              shadowRadius: 4,
+              elevation: 3
+            }}
+            onPress={() => router.push("/Main/Profile" as any)}
+          >
+            <Feather name="user" size={18} color="#fff" />
+            <Text style={{ color: "#fff", fontSize: 14, fontWeight: "700", marginLeft: 6 }}>Profile</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Welcome Text Section */}
+        <View style={{ marginTop: 10, alignItems: 'center' }}>
+          <Text style={styles.heroTitle}>Welcome, {userName}!</Text>
+        </View>
         <Text style={styles.heroSubtitle}>
           Your personal fitness & wellbeing guide
         </Text>
@@ -40,7 +94,7 @@ export default function HomePage() {
       <View style={styles.sectionsContainer}>
         {/* Workouts Section */}
         <View style={styles.section}>
-          <Dumbbell size={50} color="#0fe53a" />
+          <Dumbbell size={50} color="#0F766E" />
           <Text style={styles.sectionTitle}>Personalized Workouts</Text>
           <Text style={styles.sectionDesc}>
             Tailored exercises based on your height, weight, and age for maximum
@@ -50,20 +104,20 @@ export default function HomePage() {
             style={styles.sectionButton}
             onPress={goToWorkout}
           >
-            <Text style={styles.buttonText}>Start Workout</Text>
+            <Text style={styles.buttonText}>Preview Workout</Text>
           </TouchableOpacity>
         </View>
 
         {/* Nutrition Section */}
         <View style={styles.section}>
-          <Leaf size={50} color="#0fe53a" />
+          <Leaf size={50} color="#0F766E" />
           <Text style={styles.sectionTitle}>Smart Nutrition Plans</Text>
           <Text style={styles.sectionDesc}>
             AI-powered diet suggestions to match your fitness goals.
           </Text>
           <TouchableOpacity
             style={styles.sectionButton}
-            onPress={() => router.push("/Main/Nutrition")}
+            onPress={() => (router.push as any)("/Main/Nutrition")}
           >
             <Text style={styles.buttonText}>View Nutrition</Text>
           </TouchableOpacity>
@@ -71,7 +125,7 @@ export default function HomePage() {
 
         {/* Mindfulness Section */}
         <View style={styles.section}>
-          <Heart size={50} color="#0fe53a" />
+          <Heart size={50} color="#0F766E" />
           <Text style={styles.sectionTitle}>Mindfulness & Stretching</Text>
           <Text style={styles.sectionDesc}>
             Reduce stress, relieve pain, and improve flexibility with guided
@@ -86,26 +140,26 @@ export default function HomePage() {
         </View>
       </View>
 
-      {/* CTA Button */}
-      <View style={styles.ctaContainer}>
-        <TouchableOpacity style={styles.ctaButton} onPress={goToWorkout}>
-          <Text style={styles.ctaText}>Get Started</Text>
-        </TouchableOpacity>
-      </View>
     </ScrollView>
+
+      {/* Floating Chatbot Button */}
+      <TouchableOpacity style={[styles.chatbotFab, { zIndex: 100 }]} onPress={() => (router.push as any)("/Main/Chatbot")}>
+        <MessageCircle size={28} color="#fff" />
+      </TouchableOpacity>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "#F8FAFC",
   },
   hero: {
     alignItems: "center",
     paddingVertical: 40,
     paddingHorizontal: 20,
-    backgroundColor: "#0fe53a",
+    backgroundColor: "#0F766E",
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
   },
@@ -157,7 +211,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   sectionButton: {
-    backgroundColor: "#0fe53a",
+    backgroundColor: "#0F766E",
     paddingVertical: 12,
     paddingHorizontal: 25,
     borderRadius: 15,
@@ -173,7 +227,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   ctaButton: {
-    backgroundColor: "#07c230",
+    backgroundColor: "#115E59",
     paddingVertical: 15,
     paddingHorizontal: 60,
     borderRadius: 25,
@@ -187,5 +241,21 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 18,
     fontWeight: "bold",
+  },
+  chatbotFab: {
+    position: "absolute",
+    bottom: 25,
+    right: 25,
+    backgroundColor: "#0F766E",
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.3,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 5,
+    elevation: 8,
   },
 });
